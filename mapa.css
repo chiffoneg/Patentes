@@ -13,6 +13,7 @@
 body.modo-mapa #vista-mapa { display: flex; }
 body.modo-mapa header .controls,
 body.modo-mapa header .viaje,
+body.modo-mapa header .barra,
 body.modo-mapa main,
 body.modo-mapa > footer { display: none; }
 
@@ -28,6 +29,8 @@ body.modo-mapa {
 body.modo-mapa header {
   position: relative; flex: none;
 }
+
+body.modo-mapa .cab { padding-bottom: 16px; }
 
 /* ── Barra de herramientas ── */
 .mp-toolbar { padding: 14px 24px 0; display: flex; flex-direction: column; gap: 8px; }
@@ -195,7 +198,7 @@ body.modo-mapa header {
 .mp-tab, .mp-next, .mp-btn, .mp-zoom button, .mp-x { touch-action: manipulation; }
 
 @media (max-width: 600px) {
-  body.modo-mapa header { padding: 10px 12px; }
+  body.modo-mapa .cab { padding: 10px 12px; }
   body.modo-mapa .fila { flex-wrap: nowrap; gap: 8px; }
   body.modo-mapa .title { flex: 1 1 auto; font-size: 1.1rem; }
   body.modo-mapa .mp-tab { padding: 4px 12px 0; font-size: 1rem; }

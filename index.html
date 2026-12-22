@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Saira+Condensed:wght@700&display=swap" rel="stylesheet"/>
-  <link href="mapa.css?v=2" rel="stylesheet"/>
+  <link href="mapa.css?v=3" rel="stylesheet"/>
   <style>
     /* ══ Mobile first: lo de afuera de los @media es el celu; la compu se agrega al final ══ */
     :root {
@@ -23,7 +23,7 @@
       --pasto-oscuro: #1f4a1b;
       --azul: #1f3c93;
       --tinta: #1c2224;
-      --barra: 60px; /* alto de la barra fija de búsqueda */
+      --barra: 60px; /* alto de lo que queda fijo arriba al bajar (lo mide medirCabecera) */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,7 +40,10 @@
     :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 
     /* ── Encabezado ── */
-    .top { background: var(--asfalto); color: #fff; padding: 18px 14px 14px; }
+    /* .top ocupa siempre el mismo lugar; al bajar, .cab pasa a su versión chica (.chica) y queda fija.
+       Así el álbum no pega saltos cuando se achica. */
+    .top { position: sticky; top: 0; z-index: 50; background: var(--asfalto); color: #fff; }
+    .cab { padding: 18px 14px 0; background: var(--asfalto); }
     .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
     .title { flex: 1 0 100%; font-size: 1.85rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; padding-top: 6px; }
 
@@ -58,33 +61,50 @@
       font-size: .87rem; font-weight: 700; text-align: left;
     }
 
-    .controls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 4px; }
-    .controls .btn { grid-column: span 2; }
-    .controls .btn:nth-child(n+4) { grid-column: span 3; }
+    .controls { display: flex; gap: 6px; margin-top: 4px; }
     .btn {
       flex: 1 1 auto; height: 44px; padding: 4px 10px 0; border: 0; border-radius: 7px;
       background: var(--gris); color: #fff; font-size: .95rem; font-weight: 700;
     }
+    .controls .btn { padding-inline: 4px; font-size: clamp(.78rem, 3.9vw, .95rem); white-space: nowrap; }
     .btn[aria-pressed="true"] { background: #fff; color: var(--tinta); }
 
-    /* ── Barra fija: buscar e ir a la próxima ── */
-    .barra {
-      position: sticky; top: 0; z-index: 50; height: var(--barra);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 0 14px; background: var(--asfalto); color: #fff;
+    /* ── Buscar, volver arriba e ir a la próxima ── */
+    .barra { display: flex; align-items: center; gap: 8px; height: 60px; }
+    #buscar {
+      flex: 1 1 0; min-width: 0; height: 44px; border: 0; border-radius: 7px; padding: 4px 10px 0;
+      background: #fff; color: var(--tinta); font-size: 1.1rem; font-weight: 700;
     }
-    .busca { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .busca span { padding-top: 4px; }
-    .busca input {
-      width: 82px; height: 44px; border: 0; border-radius: 7px; padding: 4px 10px 0;
-      background: #fff; color: var(--tinta); font-size: 1.15rem; font-weight: 700;
-    }
-    .busca input::placeholder { color: #5f686b; opacity: 1; }
+    #buscar::placeholder { color: #5f686b; opacity: 1; }
+    .barra .btn { flex: none; font-size: 1rem; }
     .ir {
       height: 44px; padding: 4px 14px 0; border: 0; border-radius: 7px;
       background: var(--amarillo); color: var(--tinta); font-size: 1rem; font-weight: 700; white-space: nowrap;
     }
     .ir b { font-weight: 900; }
+
+    /* ── Versión chica: todo lo de arriba, comprimido, mientras bajás ── */
+    .chica {
+      position: absolute; inset: auto 0 0; display: grid; align-items: center;
+      grid-template: "titulo tabs" 22px "km tabs" 20px "pista pista" auto "kms kms" auto "filtros filtros" auto "barra barra" auto / 1fr auto;
+      padding-top: 6px; box-shadow: 0 3px 8px #0005;
+    }
+    .chica .fila, .chica .viaje { display: contents; }
+    .chica .title { grid-area: titulo; padding: 4px 0 0; font-size: clamp(.92rem, 4.6vw, 1.1rem); white-space: nowrap; }
+    .chica .mp-tabs { grid-area: tabs; gap: 2px; }
+    .chica .mp-tab { height: 40px; padding: 4px 10px 0; font-size: .95rem; }
+    .chica .viaje p { grid-area: km; margin: 0; font-size: .85rem; line-height: 1; }
+    .chica .vas { display: none; }
+    .chica .pista { grid-area: pista; height: 16px; margin-top: 5px; border-block-width: 2px; }
+    .chica .pista::before { top: 5px; height: 2px; }
+    .chica .pista svg { top: -1px; width: 28px; height: 14px; }
+    /* los números se tocan también sobre la ruta */
+    .chica .kms { grid-area: kms; position: relative; margin-top: -16px; }
+    .chica .kms button { height: 40px; padding-top: 18px; font-size: .8rem; line-height: 1; }
+    .chica .controls { grid-area: filtros; margin: 0; }
+    .chica .controls .btn { height: 36px; }
+    .chica .barra { grid-area: barra; height: 52px; }
+    .chica .barra > *, .chica #buscar { height: 40px; }
 
     /* ── Tramos: cada uno dibuja su pedazo de ruta, así el navegador puede saltearse los que no se ven ── */
     .tramo {
@@ -109,7 +129,6 @@
       box-shadow: inset 0 0 0 3px var(--cartel), inset 0 0 0 5px #fff, 0 3px 8px #0006;
     }
     .km small, .km span { font-size: 1rem; font-weight: 700; line-height: 1.2; }
-    .km.dia { font-size: 2.5rem; }
     .aca .km {
       background: var(--amarillo); color: var(--tinta);
       box-shadow: inset 0 0 0 3px var(--amarillo), inset 0 0 0 5px var(--tinta), 0 3px 8px #0006;
@@ -175,7 +194,6 @@
     .foto .chapa { position: static; width: min(190px, 100%); margin: 0 auto; font-size: 2.9rem; }
     .foto .chapa i { height: 15px; font-size: 9px; line-height: 16px; }
     .foto .chapa.larga { font-size: 2.2rem; line-height: 1.2; letter-spacing: .02em; background: linear-gradient(115deg, #e9bd3f, #fff1b8 45%, #dba92a); }
-    .foto-pie p { margin-top: 8px; text-align: center; font-size: .95rem; }
 
     /* ── Agregar a mano ── */
     .panel { width: min(420px, 100% - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border-radius: 12px; overflow-y: auto; background: #fff; }
@@ -188,8 +206,6 @@
     .panel .btn { background: #e4e9e6; color: var(--tinta); }
     .panel .btn[aria-pressed="true"] { background: var(--tinta); color: #fff; }
     .panel .btn.principal { width: 100%; margin-top: 18px; background: var(--cartel); color: #fff; }
-    .fecha { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
-    .fecha .btn { height: 46px; }
     .add-error { margin-top: 10px; color: #a3261c; font-weight: 700; }
     .add-res { margin-top: 16px; scroll-margin-bottom: 18px; }
     .add-res code { display: block; padding: 10px; border-radius: 7px; background: #e9efec; font-size: .85rem; word-break: break-all; }
@@ -200,20 +216,40 @@
     @media (min-width: 600px) {
       .tramo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .auto { top: calc(16px + (100% - 46px) * (var(--ft) + .5) / 3 - 24px); }
-      .controls { display: flex; }
+      .controls .btn { flex: none; padding-inline: 14px; }
+      #buscar { flex: 0 1 130px; }
       .title { flex: 1 1 auto; }
       .oro .lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
+    /* celu acostado, tablet y compu: la versión chica entra en dos renglones */
+    @media (max-width: 619px) and (max-height: 380px) {
+      .chica .pista, .chica .kms { display: none; } /* celu muy chico acostado: queda el texto del km */
+    }
+    @media (min-width: 620px) {
+      .chica { grid-template: "titulo pista tabs" 20px "km kms tabs" 24px "abajo abajo abajo" auto / auto 1fr auto; column-gap: 20px; }
+      .chica .title { font-size: 1.1rem; }
+      .chica .pista { margin-top: 3px; }
+      .chica .kms { margin-top: -20px; align-self: start; }
+      .chica .kms button { height: 42px; padding-top: 22px; }
+      .chica .controls { grid-area: abajo; justify-self: start; }
+      .chica .barra { grid-area: abajo; justify-self: end; }
+      .chica #buscar { flex-basis: 110px; }
+    }
+    @media (min-width: 620px) and (max-width: 759px) {
+      .chica .controls .btn { padding-inline: 5px; font-size: .8rem; }
+      .chica #buscar { flex-basis: 84px; }
+    }
+
     /* ══ Compu ══ */
     @media (min-width: 900px) {
-      .top { padding: 26px 40px 16px; }
-      .title { font-size: 2.75rem; }
+      .cab { padding: 26px 40px 0; }
+      .cab.chica { padding-top: 8px; }
+      .cab:not(.chica) .title { font-size: 2.75rem; }
       .viaje { margin-top: 20px; }
-      .viaje p { font-size: 1.25rem; }
-      .controls { margin-top: 8px; }
+      .cab:not(.chica) .viaje p { font-size: 1.25rem; }
+      .cab:not(.chica) .controls { margin-top: 8px; }
       .btn { flex: none; padding-inline: 14px; }
-      .barra { padding: 0 40px; }
 
       .tramo {
         grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 18px; padding: 30px 40px 42px 236px;
@@ -224,7 +260,6 @@
           var(--fondo);
       }
       .km { position: absolute; left: 22px; top: 34px; width: 140px; margin: 0; padding: 13px 0 9px; font-size: 2.75rem; }
-      .km.dia { font-size: 2.1rem; }
       .km small { font-size: 1rem; }
       .km span { font-size: .9rem; }
       .auto { left: 70px; width: 44px; height: 88px; top: max(158px, calc(30px + (100% - 72px) * (var(--fp) + .5) / 2 + 10px)); }
@@ -254,7 +289,8 @@
 </head>
 <body>
 
-<header class="top">
+<header class="top" id="top">
+<div class="cab" id="cab">
   <div class="fila">
     <h1 class="title">Cazador de Patentes</h1>
     <nav class="mp-tabs">
@@ -271,17 +307,17 @@
     <button class="btn" data-filtro="todas" aria-pressed="true">Todas</button>
     <button class="btn" data-filtro="pegadas" aria-pressed="false">Pegadas</button>
     <button class="btn" data-filtro="faltan" aria-pressed="false">Faltan</button>
-    <button class="btn" data-filtro="fecha" aria-pressed="false">Por fecha</button>
     <button class="btn" data-filtro="hiper" aria-pressed="false">Hipercapicúas</button>
   </div>
+  <div class="barra">
+    <input id="buscar" type="text" inputmode="numeric" enterkeyhint="search" maxlength="3" placeholder="Buscar" aria-label="Buscar un número de patente" autocomplete="off"/>
+    <button class="btn" id="arriba">Arriba</button>
+    <button class="ir" id="ir-prox" hidden>Ir a la <b id="prox-num"></b></button>
+  </div>
+</div>
 </header>
 
 <main>
-  <div class="barra">
-    <label class="busca"><span>Buscar</span>
-      <input id="buscar" type="text" inputmode="numeric" enterkeyhint="search" maxlength="3" placeholder="347" autocomplete="off"/></label>
-    <button class="ir" id="ir-prox" hidden>Ir a la <b id="prox-num"></b></button>
-  </div>
   <div id="album"><p class="aviso">Cargando álbum…</p></div>
   <section class="oro" id="oro" hidden>
     <h2>Hipercapicúas</h2>
@@ -303,13 +339,10 @@
     <span id="foto-pos"></span>
     <button class="cerrar" id="foto-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   </div>
-  <div class="foto-img" id="foto-caja"><img id="foto-img" alt=""/></div>
+  <div class="foto-img" id="foto-caja"><img id="foto-img" alt="" referrerpolicy="no-referrer"/></div>
   <div class="foto-pie">
     <button class="flecha" id="foto-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
-    <div>
-      <div class="chapa" id="foto-chapa"></div>
-      <p id="foto-fecha"></p>
-    </div>
+    <div class="chapa" id="foto-chapa"></div>
     <button class="flecha" id="foto-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
   </div>
 </dialog>
@@ -329,11 +362,6 @@
       <input id="add-num" type="text" maxlength="3" placeholder="123" autocomplete="off"/></label>
     <label>Link de Google Drive
       <input id="add-drive" type="url" placeholder="https://drive.google.com/file/d/…" autocomplete="off"/></label>
-    <div class="fecha">
-      <label>Fecha
-        <input id="add-fecha" type="text" placeholder="DD/MM/AAAA" autocomplete="off"/></label>
-      <button type="button" class="btn" id="add-hoy">Hoy</button>
-    </div>
     <p class="add-error" id="add-error" role="alert" hidden></p>
     <button class="btn principal">Generar línea</button>
   </form>
@@ -356,12 +384,9 @@
   const $ = (id) => document.getElementById(id);
   const pad3 = (n) => String(n).padStart(3, "0");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const hayFecha = (f) => /^\d{2}\/\d{2}\/\d{4}$/.test(f || "");
-  const ordenFecha = (f) => f.split("/").reverse().join("");
   // lh3 es más rápida (sin redirección); la de drive queda de repuesto
   const thumb = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
   const thumbOtra = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
-  const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
 
   const AUTO_FRENTE = `<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M14 20l5-11q1-3 5-3h16q4 0 5 3l5 11q6 1 6 7v11h-4v4q0 2-2 2h-5q-2 0-2-2v-4H21v4q0 2-2 2h-5q-2 0-2-2v-4H8V27q0-6 6-7zm6-1h24l-3-8H23z" fill="currentColor"/></svg>`;
   const autoArriba = (acostado) => `<svg class="${acostado ? "" : "auto"}" viewBox="${acostado ? "0 0 60 30" : "0 0 30 60"}" aria-hidden="true"><g transform="${acostado ? "translate(60 0) rotate(90)" : "rotate(180 15 30)"}"><rect x="3" y="2" width="24" height="56" rx="9" fill="#d3302a"/><path d="M6 17q9-6 18 0l-2 8H8z" fill="#1c2224"/><path d="M8 46h14l2 6q-9 4-18 0z" fill="#1c2224"/><rect x="8" y="27" width="14" height="17" rx="3" fill="#ec5a50"/></g></svg>`;
@@ -373,7 +398,7 @@
 
   // ══ Figuritas ══
   const chapa = (texto, arriba = "REPÚBLICA ARGENTINA") => `<span class="chapa"><i aria-hidden="true">${arriba}</i>${esc(texto)}</span>`;
-  const foto = (id) => `<img src="${esc(thumb(id, 320))}" data-id="${esc(id)}" alt="" loading="lazy" decoding="async"/>`;
+  const foto = (id) => `<img src="${esc(thumb(id, 320))}" data-id="${esc(id)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async"/>`;
 
   function figurita(n, prox) {
     const p = PATENTES[n];
@@ -403,33 +428,20 @@
     return html;
   }
 
-  function tramosPorFecha() {
-    const dias = new Map();
-    for (const n of Object.keys(PATENTES).sort()) {
-      const f = hayFecha(PATENTES[n].fecha) ? PATENTES[n].fecha : "";
-      dias.set(f, [...(dias.get(f) || []), n]);
-    }
-    // las más nuevas arriba; las que no tienen fecha, al final
-    const claves = [...dias.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : ordenFecha(b).localeCompare(ordenFecha(a))));
-    return claves.map((f) => {
-      const nums = dias.get(f);
-      return `<section class="tramo"><h2 class="km dia">${f ? `<small>${f.slice(6)}</small>${f.slice(0, 5)}` : "Sin fecha"}<span>${plural(nums.length, "patente", "patentes")}</span></h2>${nums.map((n) => figurita(n)).join("")}</section>`;
-    }).join("");
-  }
-
   function render() {
     const prox = proxima(), total = Object.keys(PATENTES).length;
     const soloHiper = filtro === "hiper";
 
-    $("viaje-txt").textContent = `Vas por el km ${total} de 1000`;
+    $("viaje-txt").innerHTML = `<span class="vas">Vas por el </span>km ${total} de 1000`;
     $("pista").style.setProperty("--km", `${total / 10}%`);
     $("ir-prox").hidden = !prox;
     $("prox-num").textContent = prox || "";
     document.querySelectorAll("[data-filtro]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtro === filtro));
 
-    $("album").innerHTML = soloHiper ? "" : (filtro === "fecha" ? tramosPorFecha() : tramosPorNumero(prox))
+    $("album").innerHTML = soloHiper ? "" : tramosPorNumero(prox)
       || `<p class="aviso">${filtro === "faltan" ? "No falta ninguna. ¡Álbum completo!" : "Todavía no hay patentes pegadas."}</p>`;
 
+    medirCabecera();
     $("oro").hidden = !(soloHiper || filtro === "todas") || (!HIPERS.length && !soloHiper);
     $("oro-lista").innerHTML = HIPERS.map(figuHiper).join("") || "Todavía no hay hipercapicúas.";
 
@@ -437,13 +449,18 @@
       `${total} de 1000. El camino es largo, las calles son infinitas y las chances parecen imposibles pero cada patente encontrada es una victoria. No importa cuánto falte: no paramos hasta completar el álbum, Matias Chiffone Guarde y Milagros de Ezcurra.`;
   }
 
-  // Si Google no entrega la miniatura, se prueba con su otra dirección; si tampoco, queda el autito.
+  // Google frena las fotos si un mismo sitio pide muchas: por eso van con no-referrer.
+  // Si igual falla, se prueba con la otra dirección, a los 4 segundos una vez más, y si no, queda el autito.
   document.addEventListener("error", (e) => {
     const img = e.target;
     if (img.tagName !== "IMG" || !img.dataset.id) return;
     if (!img.dataset.otra) {
       img.dataset.otra = "1";
       img.src = thumbOtra(img.dataset.id, 320);
+    } else if (img.dataset.otra === "1") {
+      const id = img.dataset.id;
+      img.dataset.otra = "2";
+      setTimeout(() => { if (img.dataset.id === id && img.dataset.otra === "2") img.src = thumb(id, 320); }, 4000);
     } else if (img.closest(".fig")) {
       const d = document.createElement("div");
       d.className = "nada";
@@ -451,6 +468,30 @@
       img.replaceWith(d);
     }
   }, true);
+
+  // ══ Lo de arriba queda fijo y se achica al bajar ══
+  let umbral = Infinity; // cuánto hay que bajar para que pase a la versión chica
+  function achicar() {
+    $("cab").classList.toggle("chica", !document.body.classList.contains("modo-mapa") && window.scrollY >= umbral - 1);
+  }
+  function medirCabecera() {
+    const top = $("top"), cab = $("cab");
+    top.style.height = top.style.top = "";
+    if (document.body.classList.contains("modo-mapa")) { umbral = Infinity; return achicar(); }
+    cab.classList.remove("chica");
+    const grande = Math.ceil(cab.offsetHeight);
+    cab.classList.add("chica");
+    const chica = Math.ceil(cab.offsetHeight);
+    umbral = grande - chica;
+    top.style.height = grande + "px";
+    top.style.top = -umbral + "px";
+    document.documentElement.style.setProperty("--barra", chica + "px");
+    achicar();
+  }
+  window.addEventListener("scroll", achicar, { passive: true });
+  window.addEventListener("resize", medirCabecera);
+  new MutationObserver(medirCabecera).observe(document.body, { attributeFilter: ["class"] }); // al cambiar entre Álbum y Mapa
+  document.fonts?.ready.then(medirCabecera);
 
   // ══ Ir a un lugar de la ruta ══
   // Los tramos que no se ven tienen un alto estimado: se salta y se corrige cuando ya se dibujaron.
@@ -482,7 +523,12 @@
   $("pista").innerHTML = autoArriba(true);
   $("ir-prox").addEventListener("click", () => { const p = proxima(); if (p) irANumero(p); });
 
-  document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => ponerFiltro(b.dataset.filtro)));
+  document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => {
+    const abajo = $("cab").classList.contains("chica");
+    ponerFiltro(b.dataset.filtro);
+    if (abajo) window.scrollTo(0, umbral); // si venías bajando, arranca del principio de lo filtrado
+  }));
+  $("arriba").addEventListener("click", () => window.scrollTo(0, 0));
 
   // Con 3 dígitos va directo; con menos espera un momento por si seguís escribiendo.
   let buscarT;
@@ -510,7 +556,6 @@
     $("foto-pos").textContent = `${pos + 1} de ${lista.length}`;
     $("foto-chapa").innerHTML = `<i aria-hidden="true">REPÚBLICA ARGENTINA</i>${esc(it.texto)}`;
     $("foto-chapa").classList.toggle("larga", it.texto.length > 3);
-    $("foto-fecha").textContent = hayFecha(it.fecha) ? `Encontrada el ${it.fecha}` : "Sin fecha cargada";
     $("foto-prev").disabled = pos === 0;
     $("foto-next").disabled = pos === lista.length - 1;
     // primero la miniatura (ya está descargada) y encima la grande cuando llega
@@ -519,6 +564,7 @@
     img.dataset.id = it.id;
     img.src = thumb(it.id, 320);
     const grande = new Image();
+    grande.referrerPolicy = "no-referrer";
     grande.onload = () => { if (lista[pos] === it) img.src = grande.src; };
     grande.src = thumb(it.id, 1000);
   }
@@ -568,10 +614,10 @@
   document.querySelector("main").addEventListener("click", (e) => {
     const b = e.target.closest("button.fig");
     if (!b) return;
-    if (b.dataset.hiper) return abrirFoto(HIPERS.map((h) => ({ texto: h.patente, fecha: h.fecha, id: h.id })), +b.dataset.hiper);
+    if (b.dataset.hiper) return abrirFoto(HIPERS.map((h) => ({ texto: h.patente, id: h.id })), +b.dataset.hiper);
     // se recorren en el mismo orden en que se están viendo
     const nums = [...document.querySelectorAll("#album button.fig")].map((x) => x.dataset.num);
-    abrirFoto(nums.map((n) => ({ texto: n, fecha: PATENTES[n].fecha, id: PATENTES[n].id })), nums.indexOf(b.dataset.num));
+    abrirFoto(nums.map((n) => ({ texto: n, id: PATENTES[n].id })), nums.indexOf(b.dataset.num));
   });
 
   // ══ Agregar a mano ══
@@ -589,20 +635,16 @@
     limpiarAdd();
   }));
   $("add-form").addEventListener("input", limpiarAdd);
-  $("add-hoy").addEventListener("click", () => {
-    const h = new Date();
-    $("add-fecha").value = [String(h.getDate()).padStart(2, "0"), String(h.getMonth() + 1).padStart(2, "0"), h.getFullYear()].join("/");
-    limpiarAdd();
-  });
   $("add-form").addEventListener("submit", (e) => {
     e.preventDefault();
     limpiarAdd();
-    const num = $("add-num").value.trim(), fecha = $("add-fecha").value.trim();
+    const num = $("add-num").value.trim();
+    const h = new Date(); // la página no muestra la fecha, pero el bot la usa cuando mandás una repetida
+    const fecha = [String(h.getDate()).padStart(2, "0"), String(h.getMonth() + 1).padStart(2, "0"), h.getFullYear()].join("/");
     const id = $("add-drive").value.match(/\/d\/([\w-]+)/)?.[1];
     const error = tipo === "normal" && !/^\d{1,3}$/.test(num) ? "Escribí un número de hasta 3 dígitos."
       : !num ? "Escribí la patente completa."
-      : !id ? "Pegá el link de la foto en Google Drive."
-      : !hayFecha(fecha) ? "Escribí la fecha como DD/MM/AAAA." : "";
+      : !id ? "Pegá el link de la foto en Google Drive." : "";
     if (error) { $("add-error").textContent = error; $("add-error").hidden = false; return; }
     $("add-code").textContent = tipo === "normal"
       ? `"${pad3(num)}": ${JSON.stringify({ id, fecha })},`
