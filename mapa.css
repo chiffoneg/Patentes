@@ -157,9 +157,6 @@ body.modo-mapa .cab { padding-bottom: 16px; }
   font: 700 1.35rem 'Saira Condensed', sans-serif; letter-spacing: 2px;
 }
 .mp-chip.hit { background: #ffcb05; box-shadow: 0 0 0 2px #d99a00 inset; }
-.mp-chip.have { color: #5f686b; }
-.mp-chip.hit.have, .mp-chip.hit small { color: #1c2224; }
-.mp-chip small { font: 700 0.65rem 'Overpass', sans-serif; letter-spacing: 0; color: #566063; }
 .mp-chip button { border: none; background: rgba(26,35,64,0.12); border-radius: 99px; width: 22px; height: 22px; cursor: pointer; font-weight: 800; font-size: 0.7rem; color: #1c2224; }
 .mp-empty { color: #5f686b; font-weight: 700; font-size: 0.9rem; }
 .mp-add { display: flex; gap: 8px; }

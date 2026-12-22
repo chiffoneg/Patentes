@@ -66,10 +66,10 @@
 
   function view() {
     const v = applyOps({ LOTES: clone(base?.LOTES), LOTES_POS: clone(base?.LOTES_POS) }, ops);
-    const lotes = {};
+    const a = album(), lotes = {};
     for (const [l, nums] of Object.entries(v.LOTES || {})) {
       if (!esLote(l) || !Array.isArray(nums)) continue;
-      const ok = nums.filter(esNum);
+      const ok = nums.filter((n) => esNum(n) && !a.has(n)); // las que ya tienen foto en el álbum no van en el mapa
       if (ok.length) lotes[l] = ok;
     }
     const pos = { ...posFijas };
@@ -269,12 +269,12 @@
     else if (!q) res.innerHTML = "Escribí un número de 3 dígitos para ver en qué lotes está.";
     else {
       const hits = Object.keys(lotes).filter((l) => lotes[l].includes(q)).sort((x, y) => x - y);
-      let html = a.has(q) ? `<span class="mp-have">✅ El ${q} ya está en tu álbum.</span> ` : "";
-      html += hits.length
+      res.innerHTML = a.has(q)
+        ? `<span class="mp-have">✅ El ${q} ya está en tu álbum.</span>`
+        : hits.length
         ? `El <b>${q}</b> está en ${hits.length} lote${hits.length > 1 ? "s" : ""}: ` +
           hits.map((l) => `<button class="mp-lot-link" data-lot="${l}">Lote ${l}</button>`).join("")
         : `Ningún lote cargado tiene el <b>${q}</b> todavía.`;
-      res.innerHTML = html;
     }
 
     // marcadores
@@ -357,17 +357,16 @@
     const { lotes } = view();
     const nums = lotes[l] || [];
     const q = query();
-    const a = album();
     title.textContent = "LOTE " + l;
     sub.textContent = nums.length
       ? `${nums.length} número${nums.length > 1 ? "s" : ""} cargado${nums.length > 1 ? "s" : ""}`
-      : "Todavía no cargaste nada en este lote";
+      : "No hay números para buscar en este lote";
 
     chips.innerHTML = nums.length ? "" : `<span class="mp-empty">—</span>`;
     nums.forEach((n) => {
       const c = document.createElement("span");
-      c.className = "mp-chip" + (n === q ? " hit" : "") + (a.has(n) ? " have" : "");
-      c.innerHTML = n + (a.has(n) ? " <small>ya en álbum</small>" : "");
+      c.className = "mp-chip" + (n === q ? " hit" : "");
+      c.textContent = n;
       if (editing) {
         const x = document.createElement("button");
         x.textContent = "✕";
@@ -396,6 +395,7 @@
         const v = $("mp-add-num").value.replace(/\D/g, "");
         if (!v) return toast("Escribí un número");
         const n = pad3(v);
+        if (album().has(n)) return toast(`El ${n} ya está en tu álbum`);
         if ((view().lotes[l] || []).includes(n)) return toast(`El ${n} ya está en el lote ${l}`);
         change({ t: "add", lote: l, num: n }, `Agregado ${n} al lote ${l}`);
         setTimeout(() => $("mp-add-num")?.focus(), 0);
