@@ -3,1009 +3,635 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#2f3437"/>
   <title>Cazador de Patentes</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
-  <link href="mapa.css" rel="stylesheet"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f3437'/%3E%3Cpath d='M16 3v7m0 4v5m0 4v6' stroke='%23ffcb05' stroke-width='5'/%3E%3C/svg%3E"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=Saira+Condensed:wght@700&display=swap" rel="stylesheet"/>
+  <link href="mapa.css?v=2" rel="stylesheet"/>
   <style>
+    /* ══ Mobile first: lo de afuera de los @media es el celu; la compu se agrega al final ══ */
     :root {
-      --bg: #6e97ff;
-      --found: #7fff6e;
-      --missing: #ff7c6e;
-      --card-radius: 14px;
-      --shadow: 0 4px 18px rgba(0,0,0,0.15);
+      --asfalto: #2f3437;
+      --ruta: #4b5154;
+      --gris: #565d60;
+      --amarillo: #ffcb05;
+      --cartel: #00693e;
+      --pasto: #3f7a3a;
+      --pasto-claro: #4b8a45;
+      --pasto-oscuro: #1f4a1b;
+      --azul: #1f3c93;
+      --tinta: #1c2224;
+      --barra: 60px; /* alto de la barra fija de búsqueda */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html.quieto { overflow: hidden; }
     body {
-      background: var(--bg);
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(30,60,180,0.18) 0%, transparent 50%);
       min-height: 100vh;
-      font-family: 'Nunito', sans-serif;
-      color: #1a2340;
+      background: var(--pasto);
+      color: var(--tinta);
+      font: 500 16px/1.35 Overpass, system-ui, sans-serif;
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+
+    /* ── Encabezado ── */
+    .top { background: var(--asfalto); color: #fff; padding: 18px 14px 14px; }
+    .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+    .title { flex: 1 0 100%; font-size: 1.85rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; padding-top: 6px; }
+
+    .viaje { margin-top: 16px; }
+    .viaje p { font-size: 1.06rem; font-weight: 700; margin-bottom: 9px; }
+    .pista { position: relative; height: 34px; background: var(--gris); border-block: 3px solid #fff; }
+    .pista::before {
+      content: ""; position: absolute; inset: 12px 0 auto; height: 4px;
+      background: repeating-linear-gradient(90deg, var(--amarillo) 0 26px, transparent 26px 46px);
+    }
+    .pista svg { position: absolute; top: -1px; height: 30px; width: 60px; left: clamp(30px, var(--km), 100% - 30px); transform: translateX(-50%); }
+    .kms { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .kms button {
+      height: 44px; padding-top: 3px; border: 0; background: none; color: #fff;
+      font-size: .87rem; font-weight: 700; text-align: left;
     }
 
-    /* ── HEADER ── */
-    header {
-      background: rgba(255,255,255,0.22);
-      backdrop-filter: blur(12px);
-      border-bottom: 2px solid rgba(255,255,255,0.35);
-      padding: 18px 32px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .title {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 2.2rem;
-      letter-spacing: 3px;
-      color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.18);
-    }
-
-    .title span { color: #1a2340; }
-
-    /* ── PROGRESS ── */
-    .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex: 1;
-      max-width: 420px;
-    }
-
-    .progress-label {
-      font-weight: 800;
-      font-size: 1rem;
-      white-space: nowrap;
-      color: #fff;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.15);
-    }
-
-    .progress-bar-bg {
-      flex: 1;
-      height: 14px;
-      background: rgba(255,255,255,0.3);
-      border-radius: 99px;
-      overflow: hidden;
-      border: 1.5px solid rgba(255,255,255,0.5);
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #7fff6e, #3edb2a);
-      border-radius: 99px;
-      transition: width 0.6s cubic-bezier(.4,0,.2,1);
-      box-shadow: 0 0 8px rgba(127,255,110,0.5);
-    }
-
-    /* ── CONTROLS ── */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      align-items: center;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: rgba(255,255,255,0.85);
-      border-radius: 10px;
-      padding: 6px 14px;
-      gap: 8px;
-      border: 2px solid rgba(255,255,255,0.9);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-
-    .search-box input {
-      border: none;
-      background: transparent;
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      width: 80px;
-      outline: none;
-      color: #1a2340;
-    }
-
-    .search-box input::placeholder { color: #8899bb; }
-
-    .btn-group {
-      display: flex;
-      gap: 6px;
-    }
-
+    .controls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 4px; }
+    .controls .btn { grid-column: span 2; }
+    .controls .btn:nth-child(n+4) { grid-column: span 3; }
     .btn {
-      padding: 7px 16px;
-      border-radius: 9px;
-      border: 2px solid rgba(255,255,255,0.5);
-      background: rgba(255,255,255,0.25);
-      color: #fff;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.18s;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      flex: 1 1 auto; height: 44px; padding: 4px 10px 0; border: 0; border-radius: 7px;
+      background: var(--gris); color: #fff; font-size: .95rem; font-weight: 700;
+    }
+    .btn[aria-pressed="true"] { background: #fff; color: var(--tinta); }
+
+    /* ── Barra fija: buscar e ir a la próxima ── */
+    .barra {
+      position: sticky; top: 0; z-index: 50; height: var(--barra);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 14px; background: var(--asfalto); color: #fff;
+    }
+    .busca { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .busca span { padding-top: 4px; }
+    .busca input {
+      width: 82px; height: 44px; border: 0; border-radius: 7px; padding: 4px 10px 0;
+      background: #fff; color: var(--tinta); font-size: 1.15rem; font-weight: 700;
+    }
+    .busca input::placeholder { color: #5f686b; opacity: 1; }
+    .ir {
+      height: 44px; padding: 4px 14px 0; border: 0; border-radius: 7px;
+      background: var(--amarillo); color: var(--tinta); font-size: 1rem; font-weight: 700; white-space: nowrap;
+    }
+    .ir b { font-weight: 900; }
+
+    /* ── Tramos: cada uno dibuja su pedazo de ruta, así el navegador puede saltearse los que no se ven ── */
+    .tramo {
+      --fondo: var(--pasto);
+      position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 9px;
+      padding: 16px 10px 30px 46px;
+      scroll-margin-top: var(--barra);
+      content-visibility: auto; contain-intrinsic-size: auto 600px;
+      background:
+        linear-gradient(var(--amarillo) 58%, transparent 58%) 18px 0 / 4px 50px no-repeat round,
+        linear-gradient(90deg, var(--ruta) 0 4px, #fff 4px 6px, var(--ruta) 6px 26px, #fff 26px 28px, var(--ruta) 28px) 4px 0 / 32px 100% no-repeat,
+        var(--fondo);
+    }
+    .tramo + .tramo { margin-top: -1px; } /* tapa la rayita entre tramos */
+    .tramo:nth-child(even) { --fondo: var(--pasto-claro); }
+
+    .km {
+      grid-column: span 2; margin-bottom: -8px; padding: 10px 8px 6px;
+      display: flex; flex-direction: column; justify-content: center;
+      background: var(--cartel); color: #fff; border-radius: 9px; text-align: center;
+      font-size: 3.4rem; font-weight: 900; line-height: 1;
+      box-shadow: inset 0 0 0 3px var(--cartel), inset 0 0 0 5px #fff, 0 3px 8px #0006;
+    }
+    .km small, .km span { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+    .km.dia { font-size: 2.5rem; }
+    .aca .km {
+      background: var(--amarillo); color: var(--tinta);
+      box-shadow: inset 0 0 0 3px var(--amarillo), inset 0 0 0 5px var(--tinta), 0 3px 8px #0006;
+    }
+    .auto { position: absolute; left: 8px; width: 24px; height: 48px; top: calc(16px + (100% - 46px) * (var(--fc) + .5) / 4 - 24px); }
+
+    /* ── Figurita ── */
+    .fig {
+      position: relative; display: block; width: 100%; border: 0; border-radius: 4px;
+      padding: 4px 4px 20px; background: #fff; color: var(--tinta);
+      box-shadow: 0 1px 4px #0006; scroll-margin-block: calc(var(--barra) + 20px) 40px;
+    }
+    .fig img, .nada { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; background: #c3cbc7; }
+    .fig img { object-fit: cover; object-position: 50% 50%; }
+    .nada { display: grid; place-items: center; color: #7f8a86; }
+    .nada svg { width: 56%; }
+    .chapa {
+      position: absolute; left: 9%; right: 9%; bottom: -8px; overflow: hidden;
+      background: #fff; color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; box-shadow: 0 2px 4px #0004;
+      font: 700 1.7rem/1 "Saira Condensed", sans-serif; letter-spacing: .06em; text-align: center; white-space: nowrap;
+    }
+    .chapa i {
+      display: block; height: 10px; overflow: hidden; background: var(--azul); color: #fff;
+      font: 700 clamp(5px, 1.55vw, 6px)/11px Overpass, sans-serif; letter-spacing: .03em;
+    }
+    .falta { background: #ffffff2e; box-shadow: none; }
+    .falta .nada { background: #16401333; color: #ffffff57; }
+    .falta .chapa { background: #dcebd8; border-color: var(--pasto-oscuro); color: var(--pasto-oscuro); box-shadow: none; }
+    .falta .chapa i { background: var(--pasto-oscuro); }
+    .prox .chapa { background: var(--amarillo); border-color: var(--tinta); color: var(--tinta); }
+    .prox .chapa i { background: var(--tinta); }
+    .marcada { outline: 4px solid var(--amarillo); outline-offset: 3px; }
+
+    /* ── Hipercapicúas ── */
+    .oro { background: var(--asfalto); color: #fff; padding: 26px 12px 34px; }
+    .oro h2 { font-size: 1.6rem; font-weight: 900; margin-bottom: 14px; }
+    .oro .lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; }
+    .oro .chapa { left: 2%; right: 2%; font-size: 1.3rem; line-height: 1.25; letter-spacing: .01em; background: linear-gradient(115deg, #e9bd3f, #fff1b8 45%, #dba92a); }
+
+    .aviso { padding: 60px 24px; text-align: center; color: #fff; font-size: 1.1rem; font-weight: 700; }
+    .aviso button { display: block; margin: 16px auto 0; }
+
+    footer { background: var(--asfalto); color: #fff; padding: 4px 20px 36px; text-align: center; line-height: 1.6; }
+    footer p { max-width: 620px; margin: 0 auto 18px; }
+    footer .btn { flex: none; padding-inline: 16px; }
+
+    /* ── Foto en grande ── */
+    dialog { border: 0; color: var(--tinta); }
+    dialog::backdrop { background: #14181ae6; }
+    .foto {
+      width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 12px 14px 14px;
+      background: var(--asfalto); color: #fff; overflow: hidden;
+    }
+    .foto[open] { display: flex; flex-direction: column; gap: 10px; }
+    .foto-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .cerrar { width: 48px; height: 48px; border: 0; border-radius: 9px; background: var(--gris); color: inherit; display: grid; place-items: center; }
+    .cerrar svg, .flecha svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .foto-img { flex: 1; min-height: 0; display: grid; place-items: center; touch-action: pan-y pinch-zoom; }
+    .foto-img img { max-width: 100%; max-height: 100%; min-height: 0; border: 5px solid #fff; border-radius: 4px; object-fit: contain; }
+    .foto-pie { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 12px; }
+    .flecha { height: 56px; border: 0; border-radius: 9px; background: var(--amarillo); color: var(--tinta); display: grid; place-items: center; }
+    .flecha:disabled { background: var(--gris); color: #9aa2a5; cursor: default; }
+    .foto .chapa { position: static; width: min(190px, 100%); margin: 0 auto; font-size: 2.9rem; }
+    .foto .chapa i { height: 15px; font-size: 9px; line-height: 16px; }
+    .foto .chapa.larga { font-size: 2.2rem; line-height: 1.2; letter-spacing: .02em; background: linear-gradient(115deg, #e9bd3f, #fff1b8 45%, #dba92a); }
+    .foto-pie p { margin-top: 8px; text-align: center; font-size: .95rem; }
+
+    /* ── Agregar a mano ── */
+    .panel { width: min(420px, 100% - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; border-radius: 12px; overflow-y: auto; background: #fff; }
+    .panel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .panel h2 { font-size: 1.4rem; font-weight: 900; }
+    .panel .cerrar { background: #e4e9e6; }
+    .panel label { display: block; margin-top: 14px; font-weight: 700; }
+    .panel input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 3px 12px 0; border: 2px solid #a3adaa; border-radius: 7px; font-size: 16px; font-weight: 500; color: var(--tinta); background: #fff; }
+    .tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .panel .btn { background: #e4e9e6; color: var(--tinta); }
+    .panel .btn[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+    .panel .btn.principal { width: 100%; margin-top: 18px; background: var(--cartel); color: #fff; }
+    .fecha { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+    .fecha .btn { height: 46px; }
+    .add-error { margin-top: 10px; color: #a3261c; font-weight: 700; }
+    .add-res { margin-top: 16px; scroll-margin-bottom: 18px; }
+    .add-res code { display: block; padding: 10px; border-radius: 7px; background: #e9efec; font-size: .85rem; word-break: break-all; }
+    .add-res p { margin: 8px 0; font-size: .9rem; }
+    [hidden] { display: none !important; }
+
+    /* ══ Celu acostado y tablet: mismo dibujo, 4 por fila ══ */
+    @media (min-width: 600px) {
+      .tramo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .auto { top: calc(16px + (100% - 46px) * (var(--ft) + .5) / 3 - 24px); }
+      .controls { display: flex; }
+      .title { flex: 1 1 auto; }
+      .oro .lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
-    .btn:hover { background: rgba(255,255,255,0.45); transform: translateY(-1px); }
-    .btn.active { background: rgba(255,255,255,0.7); color: #1a2340; border-color: #fff; }
+    /* ══ Compu ══ */
+    @media (min-width: 900px) {
+      .top { padding: 26px 40px 16px; }
+      .title { font-size: 2.75rem; }
+      .viaje { margin-top: 20px; }
+      .viaje p { font-size: 1.25rem; }
+      .controls { margin-top: 8px; }
+      .btn { flex: none; padding-inline: 14px; }
+      .barra { padding: 0 40px; }
 
-    .sort-select {
-      padding: 7px 14px;
-      border-radius: 9px;
-      border: 2px solid rgba(255,255,255,0.5);
-      background: rgba(255,255,255,0.25);
-      color: #fff;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .sort-select option { color: #1a2340; background: #fff; }
-
-    .grid-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.82rem;
-    }
-
-    .grid-control input[type=range] {
-      width: 90px;
-      accent-color: #fff;
-    }
-
-    /* ── GRID ── */
-    main { padding: 28px 24px; }
-
-    #grid {
-      display: grid;
-      gap: 12px;
-      grid-template-columns: repeat(var(--cols, 8), 1fr);
-      transition: grid-template-columns 0.3s;
-    }
-
-    /* ── CARD ── */
-    .card {
-      border-radius: var(--card-radius);
-      padding: 14px 10px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      position: relative;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: transform 0.18s, box-shadow 0.18s;
-      border: 2.5px solid rgba(255,255,255,0.45);
-      overflow: hidden;
-    }
-
-    .card.found {
-      background: linear-gradient(145deg, #7fff6e, #5ee84e);
-    }
-
-    .card.missing {
-      background: linear-gradient(145deg, #ff7c6e, #f05a4a);
-    }
-
-    .card:hover {
-      transform: translateY(-4px) scale(1.04);
-      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
-      z-index: 2;
-    }
-
-    .card-number {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 1.55rem;
-      letter-spacing: 3px;
-      color: #1a2340;
-      line-height: 1;
-    }
-
-    .card-lock {
-      font-size: 1rem;
-      opacity: 0.75;
-    }
-
-    .card-date {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #1a2340;
-      opacity: 0.8;
-      letter-spacing: 0.5px;
-    }
-
-    /* ── TOOLTIP FOTO ── */
-    .photo-tooltip {
-      position: fixed;
-      z-index: 999;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.85) translateY(8px);
-      transition: opacity 0.2s, transform 0.2s;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-      border: 3px solid #fff;
-      width: 220px;
-    }
-
-    .photo-tooltip img {
-      width: 100%;
-      display: block;
-    }
-
-    .photo-tooltip.visible {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-
-    /* ── MODAL ── */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(20,40,100,0.55);
-      backdrop-filter: blur(6px);
-      z-index: 500;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-overlay.open { display: flex; }
-
-    .modal {
-      background: #fff;
-      border-radius: 20px;
-      padding: 32px 28px;
-      max-width: 380px;
-      width: 90%;
-      box-shadow: 0 16px 48px rgba(0,0,0,0.25);
-      animation: popIn 0.28s cubic-bezier(.4,0,.2,1);
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.85); opacity: 0; }
-      to   { transform: scale(1);    opacity: 1; }
-    }
-
-    .modal h2 {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 2rem;
-      letter-spacing: 3px;
-      color: #1a2340;
-      margin-bottom: 6px;
-    }
-
-    .modal p { font-size: 0.9rem; color: #556; margin-bottom: 18px; }
-
-    .modal img {
-      width: 100%;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 14px; right: 18px;
-      background: none; border: none;
-      font-size: 1.4rem; cursor: pointer;
-      color: #889;
-    }
-
-    /* ── CONFETTI CANVAS ── */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    /* ── HIGHLIGHT (búsqueda) ── */
-    .card.highlighted {
-      outline: 4px solid #fff;
-      outline-offset: 2px;
-      animation: pulse 1s ease 3;
-    }
-
-    @keyframes pulse {
-      0%, 100% { outline-color: #fff; }
-      50%       { outline-color: #1a2340; }
-    }
-
-    /* ── EMPTY STATE ── */
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 60px 20px;
-      color: rgba(255,255,255,0.8);
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    /* ── Rendimiento: el navegador no dibuja las tarjetas que están fuera de pantalla ── */
-    .card { content-visibility: auto; contain-intrinsic-size: auto 118px; }
-
-    /* ── Pantallas táctiles: sin efectos de hover (en el celu se "pegan" y traban) ── */
-    @media (hover: none) {
-      .card { transition: none; }
-      .card:hover { transform: none; box-shadow: var(--shadow); }
-      .photo-tooltip { display: none; }
-      .btn:hover, .btn-agregar:hover { transform: none; }
-    }
-
-    @media (max-width: 600px) {
-      #grid { --cols: 4 !important; gap: 8px; }
-      .title { font-size: 1.5rem; letter-spacing: 2px; }
-
-      /* encabezado compacto, sin desenfoque y que se va al scrollear (antes ocupaba media pantalla fijo) */
-      header {
-        position: relative;
-        padding: 12px 14px;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        background: rgba(255,255,255,0.18);
+      .tramo {
+        grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 18px; padding: 30px 40px 42px 236px;
+        contain-intrinsic-size: auto 510px; min-height: 170px;
+        background:
+          linear-gradient(var(--amarillo) 58%, transparent 58%) 89px 0 / 6px 76px no-repeat round,
+          linear-gradient(90deg, var(--ruta) 0 10px, #fff 10px 15px, var(--ruta) 15px 109px, #fff 109px 114px, var(--ruta) 114px) 30px 0 / 124px 100% no-repeat,
+          var(--fondo);
       }
-      .header-top { gap: 8px; }
-      .progress-wrap { max-width: none; flex-basis: 100%; gap: 10px; }
-      .progress-label { font-size: 0.9rem; }
+      .km { position: absolute; left: 22px; top: 34px; width: 140px; margin: 0; padding: 13px 0 9px; font-size: 2.75rem; }
+      .km.dia { font-size: 2.1rem; }
+      .km small { font-size: 1rem; }
+      .km span { font-size: .9rem; }
+      .auto { left: 70px; width: 44px; height: 88px; top: max(158px, calc(30px + (100% - 72px) * (var(--fp) + .5) / 2 + 10px)); }
 
-      .controls { gap: 8px; margin-top: 10px; }
-      .search-box { flex: 1 1 100%; padding: 8px 12px; }
-      .search-box input { width: 100%; font-size: 16px; } /* 16px: evita el zoom automático del iPhone */
-      .btn-group { flex-wrap: wrap; gap: 6px; width: 100%; }
-      .btn-group .btn { flex: 1 1 auto; padding: 8px 10px; font-size: 0.8rem; }
-      .sort-select { flex: 1; font-size: 16px; padding: 7px 10px; }
-      .grid-control { display: none; } /* en el celu la grilla es fija de 4 columnas */
-      .btn-agregar { flex: 1; padding: 9px 10px; }
+      .fig { padding: 6px 6px 24px; }
+      .chapa { left: 12%; right: 12%; font-size: 1.9rem; }
+      .chapa i { height: 12px; font-size: 6.5px; line-height: 13px; }
+      .oro { padding: 30px 40px 46px; }
+      .oro .lista { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 26px 16px; }
+      .oro .chapa { left: 5%; right: 5%; }
 
-      main { padding: 14px 10px 20px; }
-      .card { padding: 10px 4px 8px; gap: 3px; border-width: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); contain-intrinsic-size: auto 92px; }
-      .card-number { font-size: 1.3rem; letter-spacing: 2px; }
-      .card-lock { font-size: 0.85rem; }
-      .card-date { font-size: 0.6rem; letter-spacing: 0; }
-
-      .modal { padding: 24px 18px; }
-      .add-field input { font-size: 16px; }
+      .foto { width: min(620px, 100% - 40px); height: min(900px, 100dvh - 40px); margin: auto; padding: 16px 20px 20px; border-radius: 12px; }
     }
-
-    /* ── HIPER CARDS ── */
-    .card.hiper {
-      background: linear-gradient(145deg, #ffe066, #ffc107);
-      border-color: rgba(255,255,255,0.6);
+    @media (min-width: 1100px) {
+      .chapa { font-size: 2.1rem; }
+      .chapa i { font-size: 7.5px; }
     }
-    .card-hiper-label {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 0.85rem;
-      letter-spacing: 2px;
-      color: #7a4f00;
-      opacity: 0.85;
-      line-height: 1;
+    @media (min-width: 1700px) {
+      .tramo { grid-template-columns: repeat(10, minmax(0, 1fr)); contain-intrinsic-size: auto 260px; }
+      .auto { top: calc(100% - 96px); }
     }
-    .card-hiper-patente {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 1.05rem;
-      letter-spacing: 2px;
-      color: #1a2340;
-      line-height: 1;
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      button.fig { transition: transform .15s; }
+      button.fig:hover { transform: translateY(-4px); }
     }
-    .hiper-counter {
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #ffe066;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.2);
-      white-space: nowrap;
-      display: none;
-    }
-    .hiper-counter.visible { display: inline; }
-
-    /* ── CAROUSEL ARROWS ── */
-    .modal-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 4px;
-    }
-    .modal-arrow {
-      background: #f0f4ff;
-      border: none;
-      border-radius: 10px;
-      width: 42px; height: 42px;
-      font-size: 1.3rem;
-      cursor: pointer;
-      color: #1a2340;
-      transition: background 0.15s, transform 0.15s;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .modal-arrow:hover { background: #dce6ff; transform: scale(1.08); }
-    .modal-arrow:disabled { opacity: 0.25; cursor: default; transform: none; }
-    .modal-nav-label {
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #889;
-    }
-
-    /* ── BTN AGREGAR ── */
-    .btn-agregar { padding: 7px 16px; border-radius: 9px; border: 2px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.9); color: #1a2340; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem; cursor: pointer; transition: all 0.18s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .btn-agregar:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
-    .tipo-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
-    .tipo-btn { padding: 10px 8px; border-radius: 12px; border: 2.5px solid #e0e8ff; background: #f6f8ff; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.85rem; cursor: pointer; color: #667; transition: all 0.18s; text-align: center; }
-    .tipo-btn:hover { border-color: #6e97ff; color: #1a2340; }
-    .tipo-btn.active-normal { background: linear-gradient(135deg,#7fff6e22,#5ee84e11); border-color: #5ee84e; color: #1a6b10; }
-    .tipo-btn.active-hiper  { background: linear-gradient(135deg,#ffe06622,#ffc10711); border-color: #ffc107; color: #7a4f00; }
-    .tipo-btn .tipo-icon { font-size: 1.2rem; display: block; margin-bottom: 3px; }
-    .add-field { margin-bottom: 14px; }
-    .add-field label { display: block; font-size: 0.75rem; font-weight: 800; color: #667; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
-    .add-field input { width: 100%; padding: 9px 13px; border-radius: 10px; border: 2px solid #e0e8ff; font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 700; color: #1a2340; outline: none; transition: border-color 0.18s, box-shadow 0.18s; background: #f6f8ff; }
-    .add-field input:focus { border-color: #6e97ff; box-shadow: 0 0 0 3px rgba(110,151,255,0.15); background: #fff; }
-    .add-field input::placeholder { color: #aab; font-weight: 600; }
-    .add-hint { font-size: 0.72rem; color: #aab; font-weight: 600; margin-top: 4px; }
-    .add-preview { width: 100%; border-radius: 8px; margin-top: 8px; display: none; box-shadow: 0 3px 10px rgba(0,0,0,0.1); max-height: 110px; object-fit: cover; }
-    .add-preview.visible { display: block; }
-    .btn-hoy { padding: 9px 13px; border-radius: 10px; border: 2px solid #e0e8ff; background: #f6f8ff; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.78rem; color: #6e97ff; cursor: pointer; white-space: nowrap; transition: all 0.18s; }
-    .btn-hoy:hover { background: #6e97ff; color: #fff; border-color: #6e97ff; }
-    .btn-generar { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg, #6e97ff, #4a7aff); color: #fff; font-family: 'Bebas Neue', cursive; font-size: 1.15rem; letter-spacing: 2px; cursor: pointer; margin-top: 4px; transition: all 0.18s; box-shadow: 0 4px 14px rgba(110,151,255,0.35); }
-    .btn-generar:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(110,151,255,0.45); }
-    .add-resultado { margin-top: 16px; background: #f0f4ff; border-radius: 12px; padding: 14px; border: 2px solid #dce6ff; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-    .add-resultado-label { font-size: 0.7rem; font-weight: 800; color: #6e97ff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
-    .add-resultado-code { font-family: 'Courier New', monospace; font-size: 0.8rem; color: #1a2340; background: #fff; border-radius: 8px; padding: 9px 11px; border: 1.5px solid #dce6ff; word-break: break-all; line-height: 1.5; }
-    .btn-copiar-add { width: 100%; margin-top: 9px; padding: 8px; border-radius: 9px; border: 2px solid #6e97ff; background: transparent; color: #6e97ff; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.83rem; cursor: pointer; transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 5px; }
-    .btn-copiar-add:hover { background: #6e97ff; color: #fff; }
-    .btn-copiar-add.copied { background: #7fff6e; border-color: #5ee84e; color: #1a6b10; }
-    .add-instruccion { margin-top: 9px; font-size: 0.73rem; color: #889; font-weight: 600; line-height: 1.5; text-align: center; }
-    .add-instruccion strong { color: #1a2340; }
   </style>
 </head>
 <body>
 
-<canvas id="confetti-canvas"></canvas>
-
-<!-- TOOLTIP FOTO -->
-<div class="photo-tooltip" id="tooltip">
-  <img id="tooltip-img" src="" alt="Patente"/>
-</div>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal" style="position:relative">
-    <button class="modal-close" id="modal-close">✕</button>
-    <h2 id="modal-title">Patente 000</h2>
-    <p id="modal-date"></p>
-    <img id="modal-img" src="" alt="Patente"/>
-    <div class="modal-nav">
-      <button class="modal-arrow" id="modal-prev">&#8592;</button>
-      <span class="modal-nav-label" id="modal-nav-label"></span>
-      <button class="modal-arrow" id="modal-next">&#8594;</button>
-    </div>
-  </div>
-</div>
-
-<!-- PANEL AGREGAR PATENTE -->
-<div class="modal-overlay" id="panel-overlay">
-  <div class="modal" style="position:relative; max-width:420px;">
-    <button class="modal-close" onclick="document.getElementById('panel-overlay').classList.remove('open')">✕</button>
-    <h2>Agregar Patente</h2>
-    <p style="margin-bottom:18px;">Completá los datos y copiá la línea generada</p>
-    <div class="tipo-toggle">
-      <button class="tipo-btn active-normal" id="btn-tipo-normal" onclick="setTipo('normal')">
-        <span class="tipo-icon">🚗</span>Normal (000–999)
-      </button>
-      <button class="tipo-btn" id="btn-tipo-hiper" onclick="setTipo('hiper')">
-        <span class="tipo-icon">⭐</span>Hipercapicúa
-      </button>
-    </div>
-    <div class="add-field">
-      <label id="add-label-num">Número de patente</label>
-      <input type="text" id="add-num" maxlength="3" placeholder="ej: 123" oninput="limpiarAdd()"/>
-    </div>
-    <div class="add-field">
-      <label>Link de Google Drive</label>
-      <input type="text" id="add-drive" placeholder="https://drive.google.com/file/d/..." oninput="onAddDrive()"/>
-      <div class="add-hint">Pegá el link completo — extraemos el ID automáticamente</div>
-      <img class="add-preview" id="add-preview" src="" alt="Preview"/>
-    </div>
-    <div class="add-field">
-      <label>Fecha de descubrimiento</label>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">
-        <input type="text" id="add-fecha" placeholder="DD/MM/AAAA" oninput="limpiarAdd()"/>
-        <button class="btn-hoy" onclick="setAddHoy()">📅 Hoy</button>
-      </div>
-    </div>
-    <button class="btn-generar" onclick="generarLinea()">⚡ GENERAR LÍNEA DE CÓDIGO</button>
-    <div class="add-resultado" id="add-resultado" style="display:none">
-      <div class="add-resultado-label">📋 Copiá esta línea en tu código</div>
-      <div class="add-resultado-code" id="add-resultado-code"></div>
-      <button class="btn-copiar-add" id="btn-copiar-add" onclick="copiarAdd()">📋 Copiar al portapapeles</button>
-      <div class="add-instruccion" id="add-instruccion"></div>
-    </div>
-  </div>
-</div>
-
-<!-- HEADER -->
-<header>
-  <div class="header-top">
-    <div class="title">Cazador de <span>Patentes</span></div>
+<header class="top">
+  <div class="fila">
+    <h1 class="title">Cazador de Patentes</h1>
     <nav class="mp-tabs">
-      <button class="mp-tab active" data-vista="album">📷 Álbum</button>
-      <button class="mp-tab" data-vista="mapa">🗺️ Mapa</button>
+      <button class="mp-tab active" data-vista="album">Álbum</button>
+      <button class="mp-tab" data-vista="mapa">Mapa</button>
     </nav>
-    <div class="progress-wrap">
-      <span class="progress-label" id="progress-label">0 / 1000</span>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
-      </div>
-      <span style="font-weight:800;color:#fff;font-size:1rem;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,0.15)" id="progress-pct">0%</span>
-    </div>
   </div>
-
-  <div class="controls">
-    <!-- Buscar -->
-    <div class="search-box">
-      <span>🔍</span>
-      <input type="text" id="search-input" maxlength="3" placeholder="000–999" />
-    </div>
-
-    <!-- Filtros -->
-    <div class="btn-group">
-      <button class="btn active" data-filter="all">Todas</button>
-      <button class="btn" data-filter="found">Encontradas</button>
-      <button class="btn" data-filter="missing">Faltantes</button>
-      <button class="btn" data-filter="hiper">⭐ Hipercapicúas</button>
-      <span class="hiper-counter" id="hiper-counter">0 Hipers</span>
-    </div>
-
-    <!-- Orden -->
-    <select class="sort-select" id="sort-select">
-      <option value="number">Ordenar: Número</option>
-      <option value="date">Ordenar: Fecha</option>
-    </select>
-
-    <!-- Grilla -->
-    <div class="grid-control">
-      <span>⊞</span>
-      <input type="range" id="cols-range" min="3" max="12" value="8"/>
-      <span id="cols-label">8 col</span>
-    </div>
-
-    <!-- Agregar -->
-    <button class="btn-agregar" onclick="document.getElementById('panel-overlay').classList.add('open')">➕ Agregar</button>
+  <div class="viaje">
+    <p id="viaje-txt">Cargando álbum…</p>
+    <div class="pista" id="pista" aria-hidden="true"></div>
+    <div class="kms" id="kms" role="group" aria-label="Ir al kilómetro"></div>
+  </div>
+  <div class="controls" role="group" aria-label="Mostrar">
+    <button class="btn" data-filtro="todas" aria-pressed="true">Todas</button>
+    <button class="btn" data-filtro="pegadas" aria-pressed="false">Pegadas</button>
+    <button class="btn" data-filtro="faltan" aria-pressed="false">Faltan</button>
+    <button class="btn" data-filtro="fecha" aria-pressed="false">Por fecha</button>
+    <button class="btn" data-filtro="hiper" aria-pressed="false">Hipercapicúas</button>
   </div>
 </header>
 
 <main>
-  <div id="grid"><div class="empty-state">Cargando álbum…</div></div>
+  <div class="barra">
+    <label class="busca"><span>Buscar</span>
+      <input id="buscar" type="text" inputmode="numeric" enterkeyhint="search" maxlength="3" placeholder="347" autocomplete="off"/></label>
+    <button class="ir" id="ir-prox" hidden>Ir a la <b id="prox-num"></b></button>
+  </div>
+  <div id="album"><p class="aviso">Cargando álbum…</p></div>
+  <section class="oro" id="oro" hidden>
+    <h2>Hipercapicúas</h2>
+    <div class="lista" id="oro-lista"></div>
+  </section>
 </main>
 
 <!-- PESTAÑA MAPA (la arma mapa.js) -->
 <div id="vista-mapa"></div>
 
+<footer>
+  <p id="footer-msg"></p>
+  <button class="btn" id="abrir-panel">Agregar a mano</button>
+</footer>
+
+<!-- FOTO EN GRANDE -->
+<dialog class="foto" id="foto" aria-label="Foto de la patente">
+  <div class="foto-top">
+    <span id="foto-pos"></span>
+    <button class="cerrar" id="foto-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="foto-img" id="foto-caja"><img id="foto-img" alt=""/></div>
+  <div class="foto-pie">
+    <button class="flecha" id="foto-prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <div>
+      <div class="chapa" id="foto-chapa"></div>
+      <p id="foto-fecha"></p>
+    </div>
+    <button class="flecha" id="foto-next" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+  </div>
+</dialog>
+
+<!-- AGREGAR A MANO (genera la línea para pegar en data.json; lo normal es usar el bot) -->
+<dialog class="panel" id="panel" aria-labelledby="panel-titulo">
+  <div class="panel-top">
+    <h2 id="panel-titulo">Agregar a mano</h2>
+    <button class="cerrar" id="panel-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <form id="add-form" novalidate>
+    <div class="tipos" role="group" aria-label="Tipo de patente">
+      <button type="button" class="btn" data-tipo="normal" aria-pressed="true">Común</button>
+      <button type="button" class="btn" data-tipo="hiper" aria-pressed="false">Hipercapicúa</button>
+    </div>
+    <label><span id="add-label">Número de patente</span>
+      <input id="add-num" type="text" maxlength="3" placeholder="123" autocomplete="off"/></label>
+    <label>Link de Google Drive
+      <input id="add-drive" type="url" placeholder="https://drive.google.com/file/d/…" autocomplete="off"/></label>
+    <div class="fecha">
+      <label>Fecha
+        <input id="add-fecha" type="text" placeholder="DD/MM/AAAA" autocomplete="off"/></label>
+      <button type="button" class="btn" id="add-hoy">Hoy</button>
+    </div>
+    <p class="add-error" id="add-error" role="alert" hidden></p>
+    <button class="btn principal">Generar línea</button>
+  </form>
+  <div class="add-res" id="add-res" hidden>
+    <code id="add-code"></code>
+    <p id="add-donde"></p>
+    <button class="btn" id="add-copiar">Copiar línea</button>
+  </div>
+</dialog>
+
 <script>
   // ══════════════════════════════════════════════
-  // 📌 DATOS DE PATENTES ENCONTRADAS
-  // Ahora viven en data.json (el bot de Telegram los actualiza ahí).
-  // Para agregar una a mano: editá data.json en el repo.
+  // Los datos viven en data.json (el bot de Telegram los actualiza ahí).
+  // El álbum es una ruta de 1000 km: un tramo con cartel cada 10 patentes.
   // ══════════════════════════════════════════════
   let PATENTES = {};
   let HIPERS = [];
+  let filtro = "todas";
 
-  function imgUrl(driveId) {
-    return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+  const $ = (id) => document.getElementById(id);
+  const pad3 = (n) => String(n).padStart(3, "0");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const hayFecha = (f) => /^\d{2}\/\d{2}\/\d{4}$/.test(f || "");
+  const ordenFecha = (f) => f.split("/").reverse().join("");
+  // lh3 es más rápida (sin redirección); la de drive queda de repuesto
+  const thumb = (id, w) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${w}`;
+  const thumbOtra = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+  const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
+
+  const AUTO_FRENTE = `<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M14 20l5-11q1-3 5-3h16q4 0 5 3l5 11q6 1 6 7v11h-4v4q0 2-2 2h-5q-2 0-2-2v-4H21v4q0 2-2 2h-5q-2 0-2-2v-4H8V27q0-6 6-7zm6-1h24l-3-8H23z" fill="currentColor"/></svg>`;
+  const autoArriba = (acostado) => `<svg class="${acostado ? "" : "auto"}" viewBox="${acostado ? "0 0 60 30" : "0 0 30 60"}" aria-hidden="true"><g transform="${acostado ? "translate(60 0) rotate(90)" : "rotate(180 15 30)"}"><rect x="3" y="2" width="24" height="56" rx="9" fill="#d3302a"/><path d="M6 17q9-6 18 0l-2 8H8z" fill="#1c2224"/><path d="M8 46h14l2 6q-9 4-18 0z" fill="#1c2224"/><rect x="8" y="27" width="14" height="17" rx="3" fill="#ec5a50"/></g></svg>`;
+
+  function proxima() {
+    for (let i = 0; i < 1000; i++) if (!PATENTES[pad3(i)]) return pad3(i);
+    return null;
   }
 
-  // ══ Estado ══
-  let currentFilter = "all";
-  let currentSort   = "number";
-  let currentCols   = 8;
+  // ══ Figuritas ══
+  const chapa = (texto, arriba = "REPÚBLICA ARGENTINA") => `<span class="chapa"><i aria-hidden="true">${arriba}</i>${esc(texto)}</span>`;
+  const foto = (id) => `<img src="${esc(thumb(id, 320))}" data-id="${esc(id)}" alt="" loading="lazy" decoding="async"/>`;
 
-  // ══ Generar todas las tarjetas ══
-  function allCards() {
-    return Array.from({ length: 1000 }, (_, i) => String(i).padStart(3, "0"));
+  function figurita(n, prox) {
+    const p = PATENTES[n];
+    if (p) return `<button class="fig" data-num="${n}" aria-label="Ver foto de la patente ${n}">${foto(p.id)}${chapa(n)}</button>`;
+    const es = n === prox;
+    return `<div class="fig falta${es ? " prox" : ""}" data-num="${n}"><div class="nada">${AUTO_FRENTE}</div>${chapa(n, es ? "PRÓXIMA" : "")}</div>`;
   }
-
-  function getFiltered() {
-    let cards = allCards();
-
-    if (currentFilter === "found")   cards = cards.filter(n =>  PATENTES[n]);
-    if (currentFilter === "missing") cards = cards.filter(n => !PATENTES[n]);
-
-    if (currentSort === "date") {
-      cards.sort((a, b) => {
-        const da = PATENTES[a]?.fecha, db = PATENTES[b]?.fecha;
-        if (!da && !db) return a.localeCompare(b);
-        if (!da) return 1;
-        if (!db) return -1;
-        // DD/MM/AAAA → comparable
-        const parse = d => d.split("/").reverse().join("");
-        return parse(da).localeCompare(parse(db));
-      });
-    }
-
-    return cards;
-  }
+  const figuHiper = (h, i) => `<button class="fig" data-hiper="${i}" aria-label="Ver foto de la hipercapicúa ${esc(h.patente)}">${foto(h.id)}${chapa(h.patente)}</button>`;
 
   // ══ Render ══
-  function render() {
-    const grid = document.getElementById("grid");
-    grid.style.setProperty("--cols", currentCols);
-
-    // Hiper counter visibility
-    const hiperCounter = document.getElementById("hiper-counter");
-    hiperCounter.textContent = `${HIPERS.length} Hiper${HIPERS.length !== 1 ? "s" : ""}`;
-    hiperCounter.classList.toggle("visible", currentFilter === "hiper");
-
-    if (currentFilter === "hiper") {
-      if (HIPERS.length === 0) {
-        grid.innerHTML = `<div class="empty-state">Todavía no hay hipercapicúas ⭐</div>`;
-        return;
-      }
-      grid.innerHTML = HIPERS.map((h, i) => `
-        <div class="card hiper"
-             data-num="hiper-${i}"
-             data-id="${h.id}"
-             data-fecha="${h.fecha}"
-             data-patente="${h.patente}"
-        >
-          <div class="card-hiper-label">Hiper ${i + 1}</div>
-          <div class="card-hiper-patente">${h.patente}</div>
-          <div class="card-lock">🔓</div>
-          <div class="card-date">${h.fecha}</div>
-        </div>`).join("");
-
-      grid.querySelectorAll(".card.hiper").forEach(card => {
-        card.addEventListener("mouseenter", onCardHover);
-        card.addEventListener("mousemove",  onCardMove);
-        card.addEventListener("mouseleave", onCardLeave);
-        card.addEventListener("click",      onHiperClick);
-      });
-      return;
+  function tramosPorNumero(prox) {
+    let html = "";
+    for (let a = 0; a < 1000; a += 10) {
+      const todos = Array.from({ length: 10 }, (_, i) => pad3(a + i));
+      const hay = todos.filter((n) => PATENTES[n]).length;
+      const ver = filtro === "pegadas" ? todos.filter((n) => PATENTES[n])
+        : filtro === "faltan" ? todos.filter((n) => !PATENTES[n]) : todos;
+      if (!ver.length) continue;
+      const i = todos.indexOf(prox), aca = i >= 0;
+      const auto = aca && filtro === "todas" ? autoArriba(false) : "";
+      // fila en la que está la próxima: --fc en el celu (cartel + 3 por fila), --ft en tablet (4) y --fp en compu (5)
+      const pos = auto ? ` style="--fc:${Math.floor((i + 2) / 3)};--ft:${Math.floor((i + 2) / 4)};--fp:${Math.floor(i / 5)}"` : "";
+      html += `<section class="tramo${aca ? " aca" : ""}" id="km-${pad3(a)}"${pos}>
+        <h2 class="km"><small>km</small>${pad3(a)}<span>${hay === 10 ? "Completo" : `${hay} de 10`}</span></h2>
+        ${ver.map((n) => figurita(n, prox)).join("")}${auto}</section>`;
     }
+    return html;
+  }
 
-    const cards = getFiltered();
-    if (cards.length === 0) {
-      grid.innerHTML = `<div class="empty-state">No hay patentes que mostrar 🔍</div>`;
-      return;
+  function tramosPorFecha() {
+    const dias = new Map();
+    for (const n of Object.keys(PATENTES).sort()) {
+      const f = hayFecha(PATENTES[n].fecha) ? PATENTES[n].fecha : "";
+      dias.set(f, [...(dias.get(f) || []), n]);
     }
-
-    grid.innerHTML = cards.map(num => {
-      const found = !!PATENTES[num];
-      const data  = PATENTES[num];
-      return `
-        <div class="card ${found ? "found" : "missing"}"
-             data-num="${num}"
-             ${found ? `data-id="${data.id}" data-fecha="${data.fecha}"` : ""}
-        >
-          <div class="card-number">${num}</div>
-          <div class="card-lock">${found ? "🔓" : "🔒"}</div>
-          ${found ? `<div class="card-date">${data.fecha}</div>` : ""}
-        </div>`;
+    // las más nuevas arriba; las que no tienen fecha, al final
+    const claves = [...dias.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : ordenFecha(b).localeCompare(ordenFecha(a))));
+    return claves.map((f) => {
+      const nums = dias.get(f);
+      return `<section class="tramo"><h2 class="km dia">${f ? `<small>${f.slice(6)}</small>${f.slice(0, 5)}` : "Sin fecha"}<span>${plural(nums.length, "patente", "patentes")}</span></h2>${nums.map((n) => figurita(n)).join("")}</section>`;
     }).join("");
-
-    // Eventos hover y click
-    grid.querySelectorAll(".card.found").forEach(card => {
-      card.addEventListener("mouseenter", onCardHover);
-      card.addEventListener("mousemove",  onCardMove);
-      card.addEventListener("mouseleave", onCardLeave);
-      card.addEventListener("click",      onCardClick);
-    });
-
-    updateProgress();
   }
 
-  // ══ Progreso ══
-  function updateProgress() {
-    const found = Object.keys(PATENTES).length;
-    document.getElementById("progress-label").textContent = `${found} / 1000`;
-    const pct = (found / 1000) * 100;
-    document.getElementById("progress-fill").style.width = `${pct}%`;
-    document.getElementById("progress-pct").textContent = `${pct.toFixed(1)}%`;
+  function render() {
+    const prox = proxima(), total = Object.keys(PATENTES).length;
+    const soloHiper = filtro === "hiper";
+
+    $("viaje-txt").textContent = `Vas por el km ${total} de 1000`;
+    $("pista").style.setProperty("--km", `${total / 10}%`);
+    $("ir-prox").hidden = !prox;
+    $("prox-num").textContent = prox || "";
+    document.querySelectorAll("[data-filtro]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filtro === filtro));
+
+    $("album").innerHTML = soloHiper ? "" : (filtro === "fecha" ? tramosPorFecha() : tramosPorNumero(prox))
+      || `<p class="aviso">${filtro === "faltan" ? "No falta ninguna. ¡Álbum completo!" : "Todavía no hay patentes pegadas."}</p>`;
+
+    $("oro").hidden = !(soloHiper || filtro === "todas") || (!HIPERS.length && !soloHiper);
+    $("oro-lista").innerHTML = HIPERS.map(figuHiper).join("") || "Todavía no hay hipercapicúas.";
+
+    $("footer-msg").textContent =
+      `${total} de 1000. El camino es largo, las calles son infinitas y las chances parecen imposibles pero cada patente encontrada es una victoria. No importa cuánto falte: no paramos hasta completar el álbum, Matias Chiffone Guarde y Milagros de Ezcurra.`;
   }
 
-  // ══ Tooltip ══
-  const tooltip   = document.getElementById("tooltip");
-  const tooltipImg = document.getElementById("tooltip-img");
-
-  function onCardHover(e) {
-    const id = e.currentTarget.dataset.id;
-    tooltipImg.src = imgUrl(id);
-    tooltip.classList.add("visible");
-    positionTooltip(e);
-  }
-
-  function onCardMove(e) { positionTooltip(e); }
-
-  function onCardLeave() { tooltip.classList.remove("visible"); }
-
-  function positionTooltip(e) {
-    const x = e.clientX + 16, y = e.clientY + 16;
-    const tw = 220, th = 160;
-    tooltip.style.left = (x + tw > window.innerWidth  ? e.clientX - tw - 8 : x) + "px";
-    tooltip.style.top  = (y + th > window.innerHeight ? e.clientY - th - 8 : y) + "px";
-  }
-
-  // ══ Carousel state ══
-  let carouselList  = []; // array of { title, date, id }
-  let carouselIndex = 0;
-
-  function openModal(list, index) {
-    carouselList  = list;
-    carouselIndex = index;
-    showModalItem();
-    document.getElementById("modal-overlay").classList.add("open");
-  }
-
-  function showModalItem() {
-    const item = carouselList[carouselIndex];
-    document.getElementById("modal-title").textContent = item.title;
-    document.getElementById("modal-date").textContent  = `Encontrada el ${item.date}`;
-    document.getElementById("modal-img").src           = imgUrl(item.id);
-    document.getElementById("modal-nav-label").textContent =
-      `${carouselIndex + 1} / ${carouselList.length}`;
-    document.getElementById("modal-prev").disabled = carouselIndex === 0;
-    document.getElementById("modal-next").disabled = carouselIndex === carouselList.length - 1;
-  }
-
-  document.getElementById("modal-prev").addEventListener("click", () => {
-    if (carouselIndex > 0) { carouselIndex--; showModalItem(); }
-  });
-  document.getElementById("modal-next").addEventListener("click", () => {
-    if (carouselIndex < carouselList.length - 1) { carouselIndex++; showModalItem(); }
-  });
-
-  // keyboard arrows
-  document.addEventListener("keydown", e => {
-    if (!document.getElementById("modal-overlay").classList.contains("open")) return;
-    if (e.key === "ArrowLeft"  && carouselIndex > 0)                        { carouselIndex--; showModalItem(); }
-    if (e.key === "ArrowRight" && carouselIndex < carouselList.length - 1)  { carouselIndex++; showModalItem(); }
-    if (e.key === "Escape") document.getElementById("modal-overlay").classList.remove("open");
-  });
-
-  // ══ Modal al click ══
-  function buildPatentList() {
-    return Object.keys(PATENTES).sort().map(num => ({
-      title: `Patente ${num}`,
-      date:  PATENTES[num].fecha,
-      id:    PATENTES[num].id,
-    }));
-  }
-
-  function buildHiperList() {
-    return HIPERS.map((h, i) => ({
-      title: `Hiper ${i + 1} — ${h.patente}`,
-      date:  h.fecha,
-      id:    h.id,
-    }));
-  }
-
-  function onCardClick(e) {
-    const num  = e.currentTarget.dataset.num;
-    const list = buildPatentList();
-    const idx  = list.findIndex(x => x.title === `Patente ${num}`);
-    openModal(list, idx >= 0 ? idx : 0);
-  }
-
-
-  // ══ Modal Hiper al click ══
-  function onHiperClick(e) {
-    const num  = e.currentTarget.dataset.num;
-    const idx  = parseInt(num.replace("hiper-", ""));
-    openModal(buildHiperList(), idx);
-  }
-
-  document.getElementById("modal-close").addEventListener("click", () => {
-    document.getElementById("modal-overlay").classList.remove("open");
-  });
-  document.getElementById("modal-overlay").addEventListener("click", e => {
-    if (e.target === e.currentTarget)
-      document.getElementById("modal-overlay").classList.remove("open");
-  });
-
-  // ══ Filtros ══
-  document.querySelectorAll(".btn[data-filter]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".btn[data-filter]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentFilter = btn.dataset.filter;
-      render();
-    });
-  });
-
-  // ══ Orden ══
-  document.getElementById("sort-select").addEventListener("change", e => {
-    currentSort = e.target.value;
-    render();
-  });
-
-  // ══ Grilla ══
-  document.getElementById("cols-range").addEventListener("input", e => {
-    currentCols = +e.target.value;
-    document.getElementById("cols-label").textContent = `${currentCols} col`;
-    document.getElementById("grid").style.setProperty("--cols", currentCols);
-  });
-
-  // ══ Búsqueda ══
-  document.getElementById("search-input").addEventListener("input", e => {
-    const val = e.target.value.trim().padStart(3, "0");
-    if (val.length < 3) return;
-    // Mostrar todas y hacer scroll
-    currentFilter = "all";
-    document.querySelectorAll(".btn[data-filter]").forEach(b =>
-      b.classList.toggle("active", b.dataset.filter === "all"));
-    currentSort = "number";
-    document.getElementById("sort-select").value = "number";
-    render();
-
-    const target = document.querySelector(`.card[data-num="${val}"]`);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-      target.classList.add("highlighted");
-      setTimeout(() => target.classList.remove("highlighted"), 3000);
+  // Si Google no entrega la miniatura, se prueba con su otra dirección; si tampoco, queda el autito.
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img.tagName !== "IMG" || !img.dataset.id) return;
+    if (!img.dataset.otra) {
+      img.dataset.otra = "1";
+      img.src = thumbOtra(img.dataset.id, 320);
+    } else if (img.closest(".fig")) {
+      const d = document.createElement("div");
+      d.className = "nada";
+      d.innerHTML = AUTO_FRENTE;
+      img.replaceWith(d);
     }
+  }, true);
+
+  // ══ Ir a un lugar de la ruta ══
+  // Los tramos que no se ven tienen un alto estimado: se salta y se corrige cuando ya se dibujaron.
+  function saltar(el, block) {
+    const ir = () => el.scrollIntoView({ block, behavior: "instant" });
+    ir();
+    requestAnimationFrame(() => { ir(); requestAnimationFrame(ir); });
+  }
+  function ponerFiltro(f) { filtro = f; render(); }
+
+  function irANumero(n) {
+    if (filtro !== "todas") ponerFiltro("todas");
+    const el = document.querySelector(`#album [data-num="${n}"]`);
+    if (!el) return;
+    document.querySelectorAll(".marcada").forEach((x) => x.classList.remove("marcada"));
+    saltar(el, "center");
+    el.classList.add("marcada");
+    setTimeout(() => el.classList.remove("marcada"), 3000);
+  }
+
+  $("kms").innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-km="${pad3(i * 100)}" aria-label="Ir al km ${i * 100}">${i * 100}</button>`).join("");
+  $("kms").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-km]");
+    if (!b) return;
+    if (filtro !== "todas") ponerFiltro("todas");
+    const el = $("km-" + b.dataset.km);
+    if (el) saltar(el, "start");
+  });
+  $("pista").innerHTML = autoArriba(true);
+  $("ir-prox").addEventListener("click", () => { const p = proxima(); if (p) irANumero(p); });
+
+  document.querySelectorAll("[data-filtro]").forEach((b) => b.addEventListener("click", () => ponerFiltro(b.dataset.filtro)));
+
+  // Con 3 dígitos va directo; con menos espera un momento por si seguís escribiendo.
+  let buscarT;
+  function buscar() {
+    clearTimeout(buscarT);
+    const v = $("buscar").value;
+    if (!v || !$("album").querySelector(".tramo") && filtro === "todas") return;
+    $("buscar").blur();
+    irANumero(pad3(v));
+  }
+  $("buscar").addEventListener("input", (e) => {
+    e.target.value = e.target.value.replace(/\D/g, "");
+    clearTimeout(buscarT);
+    if (e.target.value.length === 3) buscar();
+    else if (e.target.value) buscarT = setTimeout(buscar, 1200);
+  });
+  $("buscar").addEventListener("keydown", (e) => { if (e.key === "Enter") buscar(); });
+  $("buscar").addEventListener("focus", (e) => e.target.select());
+
+  // ══ Foto en grande ══
+  let lista = [], pos = 0, volviendo = false;
+
+  function mostrarFoto() {
+    const it = lista[pos], img = $("foto-img");
+    $("foto-pos").textContent = `${pos + 1} de ${lista.length}`;
+    $("foto-chapa").innerHTML = `<i aria-hidden="true">REPÚBLICA ARGENTINA</i>${esc(it.texto)}`;
+    $("foto-chapa").classList.toggle("larga", it.texto.length > 3);
+    $("foto-fecha").textContent = hayFecha(it.fecha) ? `Encontrada el ${it.fecha}` : "Sin fecha cargada";
+    $("foto-prev").disabled = pos === 0;
+    $("foto-next").disabled = pos === lista.length - 1;
+    // primero la miniatura (ya está descargada) y encima la grande cuando llega
+    img.alt = `Patente ${it.texto}`;
+    delete img.dataset.otra;
+    img.dataset.id = it.id;
+    img.src = thumb(it.id, 320);
+    const grande = new Image();
+    grande.onload = () => { if (lista[pos] === it) img.src = grande.src; };
+    grande.src = thumb(it.id, 1000);
+  }
+  function mover(d) {
+    if (pos + d < 0 || pos + d >= lista.length) return;
+    pos += d;
+    mostrarFoto();
+  }
+  function abrirFoto(l, i) {
+    lista = l;
+    pos = i;
+    mostrarFoto();
+    $("foto").showModal();
+    document.documentElement.classList.add("quieto");
+    history.pushState({ foto: true }, ""); // así "atrás" en el celu cierra la foto y no la página
+  }
+  $("foto").addEventListener("close", () => {
+    document.documentElement.classList.remove("quieto");
+    if (history.state?.foto) { volviendo = true; history.back(); }
+  });
+  window.addEventListener("popstate", () => {
+    if (volviendo) { // esta vuelta la pidió el botón de cerrar
+      volviendo = false;
+      if ($("foto").open) history.pushState({ foto: true }, ""); // ya abriste otra foto: no se cierra
+    } else if ($("foto").open) $("foto").close();
+  });
+  $("foto-cerrar").addEventListener("click", () => $("foto").close());
+  $("foto").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $("foto-prev").addEventListener("click", () => mover(-1));
+  $("foto-next").addEventListener("click", () => mover(1));
+  $("foto").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") mover(-1);
+    if (e.key === "ArrowRight") mover(1);
+  });
+  // deslizar con el dedo
+  let toque = null;
+  $("foto-caja").addEventListener("touchstart", (e) => {
+    toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  $("foto-caja").addEventListener("touchend", (e) => {
+    if (!toque) return;
+    const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) mover(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  document.querySelector("main").addEventListener("click", (e) => {
+    const b = e.target.closest("button.fig");
+    if (!b) return;
+    if (b.dataset.hiper) return abrirFoto(HIPERS.map((h) => ({ texto: h.patente, fecha: h.fecha, id: h.id })), +b.dataset.hiper);
+    // se recorren en el mismo orden en que se están viendo
+    const nums = [...document.querySelectorAll("#album button.fig")].map((x) => x.dataset.num);
+    abrirFoto(nums.map((n) => ({ texto: n, fecha: PATENTES[n].fecha, id: PATENTES[n].id })), nums.indexOf(b.dataset.num));
   });
 
-  // ══ Confetti ══
-  function launchConfetti() {
-    const canvas = document.getElementById("confetti-canvas");
-    const ctx    = canvas.getContext("2d");
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
+  // ══ Agregar a mano ══
+  let tipo = "normal";
+  const limpiarAdd = () => { $("add-res").hidden = true; $("add-error").hidden = true; };
+  $("abrir-panel").addEventListener("click", () => $("panel").showModal());
+  $("panel-cerrar").addEventListener("click", () => $("panel").close());
+  document.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {
+    tipo = b.dataset.tipo;
+    document.querySelectorAll("[data-tipo]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    $("add-label").textContent = tipo === "normal" ? "Número de patente" : "Patente completa";
+    $("add-num").placeholder = tipo === "normal" ? "123" : "AF 282 FA";
+    $("add-num").maxLength = tipo === "normal" ? 3 : 20;
+    if (tipo === "normal") $("add-num").value = $("add-num").value.slice(0, 3);
+    limpiarAdd();
+  }));
+  $("add-form").addEventListener("input", limpiarAdd);
+  $("add-hoy").addEventListener("click", () => {
+    const h = new Date();
+    $("add-fecha").value = [String(h.getDate()).padStart(2, "0"), String(h.getMonth() + 1).padStart(2, "0"), h.getFullYear()].join("/");
+    limpiarAdd();
+  });
+  $("add-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    limpiarAdd();
+    const num = $("add-num").value.trim(), fecha = $("add-fecha").value.trim();
+    const id = $("add-drive").value.match(/\/d\/([\w-]+)/)?.[1];
+    const error = tipo === "normal" && !/^\d{1,3}$/.test(num) ? "Escribí un número de hasta 3 dígitos."
+      : !num ? "Escribí la patente completa."
+      : !id ? "Pegá el link de la foto en Google Drive."
+      : !hayFecha(fecha) ? "Escribí la fecha como DD/MM/AAAA." : "";
+    if (error) { $("add-error").textContent = error; $("add-error").hidden = false; return; }
+    $("add-code").textContent = tipo === "normal"
+      ? `"${pad3(num)}": ${JSON.stringify({ id, fecha })},`
+      : `${JSON.stringify({ patente: num.toUpperCase(), id, fecha })},`;
+    $("add-donde").textContent = `Pegala dentro de "${tipo === "normal" ? "PATENTES" : "HIPERS"}" en data.json.`;
+    $("add-copiar").textContent = "Copiar línea";
+    $("add-res").hidden = false;
+    $("add-res").scrollIntoView({ block: "nearest" });
+  });
+  $("add-copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("add-code").textContent); $("add-copiar").textContent = "Copiada"; }
+    catch { $("add-copiar").textContent = "No se pudo copiar"; }
+  });
 
-    const pieces = Array.from({ length: 120 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * -canvas.height,
-      r: Math.random() * 8 + 4,
-      d: Math.random() * 6 + 2,
-      color: ["#7fff6e","#ff7c6e","#fff","#ffe066","#6e97ff"][Math.floor(Math.random()*5)],
-      angle: Math.random() * 360,
-      spin:  (Math.random() - 0.5) * 6,
-    }));
-
-    let frame;
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pieces.forEach(p => {
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle * Math.PI / 180);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 0.5);
-        ctx.restore();
-        p.y    += p.d;
-        p.angle += p.spin;
-        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+  // ══ Inicio ══
+  // El ?t= evita que GitHub Pages sirva un data.json viejo desde la caché.
+  function cargar() {
+    fetch(`data.json?t=${Date.now()}`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { PATENTES = d.PATENTES || {}; HIPERS = d.HIPERS || []; render(); })
+      .catch((err) => {
+        console.error(err);
+        $("viaje-txt").textContent = "Sin conexión con el álbum";
+        $("album").innerHTML = `<div class="aviso">No se pudo cargar el álbum. Fijate si tenés señal.<button class="ir" id="reintentar">Probar de nuevo</button></div>`;
+        $("reintentar").addEventListener("click", cargar);
       });
-      frame = requestAnimationFrame(draw);
-    }
-    draw();
-    setTimeout(() => { cancelAnimationFrame(frame); ctx.clearRect(0,0,canvas.width,canvas.height); }, 3000);
   }
-
-  // ══ Init ══
-  // Cache-buster para que GitHub Pages no sirva un data.json viejo desde cache.
-  fetch(`data.json?t=${Date.now()}`)
-    .then(r => r.json())
-    .then(data => {
-      PATENTES = data.PATENTES || {};
-      HIPERS   = data.HIPERS   || [];
-      render();
-      renderFooter();
-    })
-    .catch(err => {
-      document.getElementById("grid").innerHTML =
-        `<div class="empty-state">No se pudo cargar data.json 😕</div>`;
-      console.error(err);
-    });
-
-  function renderFooter() {
-    const found = Object.keys(PATENTES).length;
-    document.getElementById("footer-msg").textContent =
-      `${found} de 1000. El camino es largo, las calles son infinitas y las chances parecen imposibles pero cada patente encontrada es una victoria. No importa cuánto falte: no paramos hasta completar el álbum, Matias Chiffone Guarde y Milagros de Ezcurra. 🚗`;
-  }
+  cargar();
 </script>
-
-<footer style="
-  text-align: center;
-  padding: 32px 24px 40px;
-  font-family: 'Nunito', sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  color: rgba(255,255,255,0.85);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  max-width: 700px;
-  margin: 0 auto;
-  line-height: 1.7;
-">
-  <span id="footer-msg"></span>
-</footer>
-
-<script>
-  let addTipo = "normal";
-  function setTipo(t) {
-    addTipo = t;
-    document.getElementById("btn-tipo-normal").className = "tipo-btn" + (t === "normal" ? " active-normal" : "");
-    document.getElementById("btn-tipo-hiper").className  = "tipo-btn" + (t === "hiper"  ? " active-hiper"  : "");
-    document.getElementById("add-label-num").textContent  = t === "normal" ? "Número de patente" : "Patente completa";
-    document.getElementById("add-num").placeholder        = t === "normal" ? "ej: 123" : "ej: AF 282 FA";
-    document.getElementById("add-num").maxLength          = t === "normal" ? 3 : 20;
-    limpiarAdd();
-  }
-  function extractDriveId(url) {
-    const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    return m ? m[1] : null;
-  }
-  function onAddDrive() {
-    limpiarAdd();
-    const url = document.getElementById("add-drive").value.trim();
-    const id  = extractDriveId(url);
-    const preview = document.getElementById("add-preview");
-    if (id) { preview.src = "https://drive.google.com/thumbnail?id=" + id + "&sz=w400"; preview.classList.add("visible"); }
-    else { preview.classList.remove("visible"); }
-  }
-  function setAddHoy() {
-    const hoy = new Date();
-    const d = String(hoy.getDate()).padStart(2,"0");
-    const m = String(hoy.getMonth()+1).padStart(2,"0");
-    document.getElementById("add-fecha").value = d + "/" + m + "/" + hoy.getFullYear();
-    limpiarAdd();
-  }
-  function limpiarAdd() { document.getElementById("add-resultado").style.display = "none"; }
-  function generarLinea() {
-    const num   = document.getElementById("add-num").value.trim();
-    const drive = document.getElementById("add-drive").value.trim();
-    const fecha = document.getElementById("add-fecha").value.trim();
-    if (!num || !drive || !fecha) { alert("Completá todos los campos antes de generar."); return; }
-    const id = extractDriveId(drive);
-    if (!id) { alert("El link de Drive no parece válido."); return; }
-    let linea, instruccion;
-    if (addTipo === "normal") {
-      linea = '"' + num.padStart(3,"0") + '": { "id": "' + id + '", "fecha": "' + fecha + '" },';
-      instruccion = 'Pegá esta línea dentro de <strong>"PATENTES": { ... }</strong> en data.json';
-    } else {
-      linea = '{ "patente": "' + num + '", "id": "' + id + '", "fecha": "' + fecha + '" },';
-      instruccion = 'Pegá esta línea dentro de <strong>"HIPERS": [ ... ]</strong> en data.json';
-    }
-    document.getElementById("add-resultado-code").textContent = linea;
-    document.getElementById("add-instruccion").innerHTML = instruccion;
-    document.getElementById("add-resultado").style.display = "block";
-    const btn = document.getElementById("btn-copiar-add");
-    btn.className = "btn-copiar-add";
-    btn.textContent = "📋 Copiar al portapapeles";
-  }
-  function copiarAdd() {
-    const code = document.getElementById("add-resultado-code").textContent;
-    navigator.clipboard.writeText(code).then(() => {
-      const btn = document.getElementById("btn-copiar-add");
-      btn.textContent = "✅ ¡Copiado!";
-      btn.classList.add("copied");
-      setTimeout(() => { btn.textContent = "📋 Copiar al portapapeles"; btn.classList.remove("copied"); }, 2000);
-    });
-  }
-  document.getElementById("panel-overlay").addEventListener("click", function(e) {
-    if (e.target === e.currentTarget) document.getElementById("panel-overlay").classList.remove("open");
-  });
-</script>
-<script src="mapa.js"></script>
+<script src="mapa.js?v=2"></script>
 </body>
 </html>

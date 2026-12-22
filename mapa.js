@@ -246,8 +246,8 @@
     const lb = $("mp-lock");
     lb.textContent = editing ? "✏️ Editando" : "🔒 Editar";
     lb.className = "mp-next" + (editing ? " on" : "");
-    lb.style.background = editing ? "#7fff6e" : "";
-    lb.style.color = editing ? "#1a2340" : "";
+    lb.style.background = editing ? "#ffcb05" : "";
+    lb.style.color = editing ? "#1c2224" : "";
   }
 
   function query() {
@@ -658,8 +658,8 @@
           <button id="mp-z-fit" aria-label="Ver todo">⤢</button>
         </div>
         <div class="mp-legend">
-          <span><i style="background:#7fff6e;border-color:#1a2340"></i>Tiene el número buscado</span>
-          <span><i style="background:#1a2340"></i>Lote con números cargados</span>
+          <span><i style="background:#ffcb05;border-color:#1c2224"></i>Tiene el número buscado</span>
+          <span><i style="background:#1c2224"></i>Lote con números cargados</span>
         </div>
       </div>
       <div class="mp-sheet" id="mp-sheet">
